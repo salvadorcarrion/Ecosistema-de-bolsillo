@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecosistema Cerrado en Tarro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --verde: #2d7a3a;
+    --verde-claro: #5cb85c;
+    --azul: #2980b9;
+    --azul-claro: #74b9ff;
+    --tierra: #8B6914;
+    --cielo: #e8f4fd;
+    --sol: #f9ca24;
+    --co2: #e17055;
+    --o2: #00cec9;
+    --agua: #4fc3f7;
+    --bg: #f0f9f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #e8f5e9 0%, #e3f2fd 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #2c3e50;
+  }
+
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    text-align: center;
+    font-size: 2.2em;
+    color: var(--verde);
+    margin-bottom: 4px;
+    text-shadow: 2px 2px 0px rgba(45,122,58,0.15);
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #666;
+    font-size: 0.95em;
+    margin-bottom: 20px;
+  }
+
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* JAR SCENE */
+  .jar-section {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .scene-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1em;
+    color: var(--verde);
+    margin-bottom: 12px;
+  }
+
+  #scene-canvas {
+    border-radius: 16px;
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82em;
+    font-weight: 700;
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+
+  /* STATUS PANEL */
+  .status-panel {
+    background: white;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .status-card {
+    flex: 1;
+    min-width: 130px;
+    background: #f8fffe;
+    border-radius: 16px;
+    padding: 12px 16px;
+    border: 2px solid #e0f7f5;
+    text-align: center;
+  }
+
+  .status-label {
+    font-size: 0.78em;
+    color: #888;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-value {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8em;
+    margin: 2px 0;
+  }
+
+  .status-bar-wrap {
+    height: 8px;
+    background: #eee;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .status-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .status-state {
+    font-size: 0.78em;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  /* CONTROLS */
+  .controls-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .control-card {
+    background: white;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+  }
+
+  .control-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1em;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slider-row {
+    margin-bottom: 14px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88em;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #555;
+  }
+
+  .slider-val {
+    font-weight: 900;
+    color: var(--verde);
+  }
+
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: #ddd;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--verde);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .info-box {
+    background: #fffde7;
+    border-left: 4px solid var(--sol);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.82em;
+    color: #5d4037;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+
+  .alert-box {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.82em;
+    color: #e65100;
+    line-height: 1.5;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .btn-regar {
+    width: 100%;
+    background: linear-gradient(135deg, #2980b9, #74b9ff);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05em;
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(41,128,185,0.3);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.3s;
+  }
+  .btn-regar:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(41,128,185,0.4); }
+  .btn-regar:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-tapa {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05em;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(230,126,34,0.35);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.3s;
+  }
+  .btn-tapa.abierta {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    box-shadow: 0 4px 12px rgba(39,174,96,0.35);
+  }
+  .btn-tapa:hover { transform: translateY(-2px); }
+    width: 100%;
+    background: linear-gradient(135deg, var(--verde), var(--verde-claro));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05em;
+    cursor: pointer;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(45,122,58,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-reset:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(45,122,58,0.35);
+  }
+
+  .cycle-explanation {
+    background: white;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+  }
+
+  .cycle-explanation h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05em;
+    margin-bottom: 10px;
+    color: var(--verde);
+  }
+
+  .cycle-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .cycle-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.82em;
+    line-height: 1.4;
+    color: #444;
+  }
+
+  .step-icon {
+    font-size: 1.2em;
+    flex-shrink: 0;
+    margin-top: -1px;
+  }
+
+  @media (max-width: 750px) {
+    .main-layout { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6em; }
+    #scene-canvas { width: 100% !important; height: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🌿 Ecosistema Cerrado en Tarro</h1>
+<p class="subtitle">Simulador para primaria · Ciclos del CO₂/O₂ y del Agua</p>
+
+<div class="main-layout">
+  <!-- LEFT: JAR + STATUS -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+    <div class="jar-section">
+      <div class="scene-title">🔬 Vista del ecosistema</div>
+      <canvas id="scene-canvas" width="480" height="420"></canvas>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--co2)"></div> CO₂</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--o2)"></div> O₂</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--agua)"></div> H₂O (vapor)</div>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      <div class="status-card">
+        <div class="status-label">🌿 Salud plantas</div>
+        <div class="status-value" id="val-plant" style="color:var(--verde)">100%</div>
+        <div class="status-bar-wrap"><div class="status-bar" id="bar-plant" style="background:var(--verde); width:100%"></div></div>
+        <div class="status-state" id="state-plant" style="color:var(--verde)">Excelente</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">🌬️ O₂ en tarro</div>
+        <div class="status-value" id="val-o2" style="color:var(--o2)">50%</div>
+        <div class="status-bar-wrap"><div class="status-bar" id="bar-o2" style="background:var(--o2); width:50%"></div></div>
+        <div class="status-state" id="state-o2" style="color:var(--o2)">Normal</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">💨 CO₂ en tarro</div>
+        <div class="status-value" id="val-co2" style="color:var(--co2)">50%</div>
+        <div class="status-bar-wrap"><div class="status-bar" id="bar-co2" style="background:var(--co2); width:50%"></div></div>
+        <div class="status-state" id="state-co2" style="color:var(--co2)">Normal</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">💧 Agua tarro</div>
+        <div class="status-value" id="val-agua" style="color:var(--azul)">50%</div>
+        <div class="status-bar-wrap"><div class="status-bar" id="bar-agua" style="background:var(--azul); width:50%"></div></div>
+        <div class="status-state" id="state-agua" style="color:var(--azul)">Equilibrada</div>
+      </div>
+    </div>
+
+    <div id="alert-box" class="alert-box" style="display:none; background:white; border-radius:20px; padding:16px; box-shadow:0 4px 20px rgba(0,0,0,0.07); border-left:5px solid #ff9800;">
+      ⚠️ <strong id="alert-text"></strong>
+    </div>
+  </div>
+
+  <!-- RIGHT: CONTROLS -->
+  <div class="controls-section">
+    <div class="control-card">
+      <h3>☀️ Variables del ecosistema</h3>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>☀️ Luz solar</span>
+          <span class="slider-val" id="lbl-luz">5</span>
+        </div>
+        <input type="range" id="sl-luz" min="0" max="10" value="5" step="1">
+        <div style="display:flex; justify-content:space-between; font-size:0.72em; color:#aaa; margin-top:2px;">
+          <span>Oscuro</span><span>Luz intensa</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>💧 Agua inicial</span>
+          <span class="slider-val" id="lbl-agua">5</span>
+        </div>
+        <input type="range" id="sl-agua" min="1" max="10" value="5" step="1">
+        <div style="display:flex; justify-content:space-between; font-size:0.72em; color:#aaa; margin-top:2px;">
+          <span>Poca</span><span>Mucha</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>🌿 Número de plantas</span>
+          <span class="slider-val" id="lbl-plantas">3</span>
+        </div>
+        <input type="range" id="sl-plantas" min="1" max="6" value="3" step="1">
+        <div style="display:flex; justify-content:space-between; font-size:0.72em; color:#aaa; margin-top:2px;">
+          <span>1 planta</span><span>6 plantas</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          <span id="lbl-temp-icon">🌡️ Temperatura</span>
+          <span class="slider-val" id="lbl-temp">20°C</span>
+        </div>
+        <input type="range" id="sl-temp" min="0" max="40" value="20" step="1"
+               style="background: linear-gradient(to right, #74b9ff, #55efc4, #fdcb6e, #e17055)">
+        <div style="display:flex; justify-content:space-between; font-size:0.72em; color:#aaa; margin-top:2px;">
+          <span>🥶 0°C</span><span style="color:#fdcb6e">Óptimo ~20°C</span><span>🔥 40°C</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:6px;">
+        <button class="btn-reset" id="btn-reset" style="flex:1">🔄 Reiniciar</button>
+        <button id="btn-tapa" class="btn-tapa" style="flex:1.2">🔓 Abrir tapa</button>
+      </div>
+      <button class="btn-regar" id="btn-regar">💧 Regar</button>
+    </div>
+
+    <div class="control-card">
+      <h3>🔬 ¿Qué está pasando?</h3>
+      <div id="explanation" style="font-size:0.84em; line-height:1.6; color:#444;"></div>
+    </div>
+
+    <div class="cycle-explanation">
+      <h3>📚 Los ciclos en el tarro</h3>
+      <div class="cycle-steps">
+        <div class="cycle-step">
+          <span class="step-icon">☀️</span>
+          <span><strong>Fotosíntesis:</strong> Con luz, las plantas absorben CO₂ y agua, y producen O₂ y glucosa.</span>
+        </div>
+        <div class="cycle-step">
+          <span class="step-icon">🌙</span>
+          <span><strong>Respiración:</strong> Siempre (día y noche) las plantas consumen O₂ y producen CO₂.</span>
+        </div>
+        <div class="cycle-step">
+          <span class="step-icon">💧</span>
+          <span><strong>Ciclo del agua:</strong> El agua se evapora, sube, se condensa en el cristal y vuelve a caer.</span>
+        </div>
+        <div class="cycle-step">
+          <span class="step-icon">🔄</span>
+          <span><strong>Equilibrio:</strong> Si hay suficiente luz y plantas, los gases y el agua se reciclan solos.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('scene-canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// State
+let state = {
+  luz: 5, agua: 5, plantas: 3, temp: 20,
+  o2: 50, co2: 50, aguaNivel: 50,
+  saludPlantas: 100,
+  tapaAbierta: false,
+  particles: [],
+  waterDrops: [],
+  condensation: [],
+  splashDrops: [],
+  time: 0
+};
+
+
+function regar() {
+  // Solo se puede regar con la tapa abierta
+  if (!state.tapaAbierta) {
+    // Feedback visual: sacudir el botón
+    const btn = document.getElementById('btn-regar');
+    btn.textContent = '🔒 ¡Abre la tapa primero!';
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = '💧 Regar'; btn.disabled = false; }, 1800);
+    return;
+  }
+  // Añadir agua (25 puntos, máximo 100)
+  state.aguaNivel = clamp(state.aguaNivel + 25, 0, 100);
+  // Generar gotas de splash
+  for (let i = 0; i < 18; i++) {
+    state.splashDrops.push({
+      x: JAR.cx + (Math.random() - 0.5) * (JAR.neck - 10),
+      y: JAR.y + 5,
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 1 + Math.random() * 3,
+      r: 2 + Math.random() * 3,
+      life: 60 + Math.random() * 40,
+      maxLife: 100
+    });
+  }
+  // Feedback botón
+  const btn = document.getElementById('btn-regar');
+  btn.textContent = '💧 Regando...';
+  btn.disabled = true;
+  setTimeout(() => { btn.textContent = '💧 Regar'; btn.disabled = false; }, 1000);
+}
+
+function toggleTapa() {
+  state.tapaAbierta = !state.tapaAbierta;
+  const btn = document.getElementById('btn-tapa');
+  if (state.tapaAbierta) {
+    btn.textContent = '🔒 Cerrar tapa';
+    btn.classList.add('abierta');
+  } else {
+    btn.textContent = '🔓 Abrir tapa';
+    btn.classList.remove('abierta');
+  }
+}
+
+function resetSim() {
+  state.o2 = 30 + state.plantas * 4;
+  state.co2 = 70 - state.plantas * 4;
+  state.aguaNivel = state.agua * 10;
+  state.saludPlantas = 100;
+  state.tapaAbierta = false;
+  state.particles = [];
+  state.waterDrops = [];
+  state.condensation = [];
+  state.splashDrops = [];
+  const btn = document.getElementById('btn-tapa');
+  if (btn) { btn.textContent = '🔓 Abrir tapa'; btn.classList.remove('abierta'); }
+  updateParticles();
+}
+
+// Jar geometry
+const JAR = {
+  x: 80, y: 30,
+  w: 320, h: 360,
+  neck: 60,
+  neckH: 35,
+  rx: 20,
+  get cx() { return this.x + this.w / 2; }
+};
+
+const SOIL_Y = JAR.y + JAR.h - 80;
+const WATER_BASE = JAR.y + JAR.h - 20;
+
+function getPlantPositions() {
+  const n = state.plantas;
+  const positions = [];
+  const spread = Math.min(220, n * 40);
+  for (let i = 0; i < n; i++) {
+    const x = JAR.cx - spread/2 + (spread/(Math.max(n-1,1))) * i;
+    positions.push(x);
+  }
+  return positions;
+}
+
+function updateParticles() {
+  // Solo llamado en el reset: inicializa las partículas desde cero
+  const targetCO2 = particleTarget('co2');
+  const targetO2  = particleTarget('o2');
+  const targetH2O = particleTarget('h2o');
+  state.particles = [];
+  for (let i = 0; i < targetCO2; i++) addParticle('co2');
+  for (let i = 0; i < targetO2;  i++) addParticle('o2');
+  for (let i = 0; i < targetH2O; i++) addParticle('h2o');
+}
+
+function particleTarget(type) {
+  if (type === 'co2') return Math.max(2, Math.min(20, Math.round(state.co2 / 6)));
+  if (type === 'o2')  return Math.max(2, Math.min(20, Math.round(state.o2  / 6)));
+  if (type === 'h2o') return Math.max(1, Math.min(15, Math.round(state.aguaNivel / 8)));
+  return 0;
+}
+
+function reconcileParticles() {
+  // Ajusta el número de partículas de cada tipo gradualmente,
+  // sin tocar las existentes: solo añade 1 o elimina 1 por llamada.
+  ['co2', 'o2', 'h2o'].forEach(type => {
+    const current = state.particles.filter(p => p.type === type).length;
+    const target  = particleTarget(type);
+    if (current < target) {
+      addParticle(type); // añade una nueva
+    } else if (current > target) {
+      // elimina la primera de ese tipo (fade-out inmediato)
+      const idx = state.particles.findIndex(p => p.type === type);
+      if (idx !== -1) state.particles.splice(idx, 1);
+    }
+  });
+}
+
+function addParticle(type) {
+  // Spawnar dentro del cuerpo del tarro, alejado del cuello y del suelo
+  const bodyTop = JAR.y + JAR.neckH * 2 + 10;
+  const py = bodyTop + Math.random() * (SOIL_Y - bodyTop - 20);
+  const hw = jarWidthAt(py) - 10;
+  state.particles.push({
+    type,
+    x: JAR.cx + (Math.random() - 0.5) * 2 * hw,
+    y: py,
+    vx: (Math.random() - 0.5) * 0.6,
+    vy: (Math.random() - 0.5) * 0.6,
+    r: type === 'h2o' ? 5 : 6,
+    alpha: 0.7 + Math.random() * 0.3,
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+// Devuelve la semi-anchura interior del tarro a una altura y dada.
+// El tarro se estrecha en el cuello (parte superior) y es ancho en el cuerpo.
+function jarWidthAt(y) {
+  const neckTop    = JAR.y;
+  const neckBottom = JAR.y + JAR.neckH;
+  const bodyTop    = JAR.y + JAR.neckH * 2;   // donde termina la transición cuello→cuerpo
+  const halfNeck   = JAR.neck / 2 - 6;
+  const halfBody   = JAR.w / 2 - 12;
+  if (y <= neckBottom) {
+    // zona del cuello: ancho fijo y estrecho
+    return halfNeck;
+  } else if (y <= bodyTop) {
+    // transición cuello → cuerpo
+    const t = (y - neckBottom) / (bodyTop - neckBottom);
+    return halfNeck + (halfBody - halfNeck) * t;
+  } else {
+    // cuerpo principal: ancho completo
+    return halfBody;
+  }
+}
+
+function simulate() {
+  state.time++;
+  const t = state.time;
+
+  // --- Física de equilibrio realista ---
+  // El punto de equilibrio depende de la luz:
+  //   con mucha luz → equilibrio con más O2 y menos CO2
+  //   sin luz       → equilibrio con más CO2 y menos O2
+  // La tasa de cambio es proporcional a la distancia al equilibrio (sistema amortiguado),
+  // lo que garantiza que los gases SIEMPRE convergen a un valor estable.
+
+  const luzNorm = state.luz / 10; // 0..1
+  const numPlantas = state.plantas;
+
+  // Equilibrio objetivo para O2 y CO2
+  // La fotosíntesis consume CO2, pero al bajar el CO2 disponible la tasa se frena
+  // (las plantas no pueden procesar lo que no hay). Equilibrio real: CO2 ~35-45% con luz fuerte.
+  // Con luz máxima y muchas plantas: O2 → ~60, CO2 → ~40  (CO2 nunca desaparece del todo)
+  // Sin luz:                         O2 → ~25, CO2 → ~75
+  const co2Limitante = clamp(state.co2 / 40, 0, 1); // frena la fotosíntesis si escasea CO2
+  const eqO2  = 25 + luzNorm * 35 * Math.min(numPlantas / 3, 1.2) * co2Limitante;
+  const eqCO2 = clamp(100 - eqO2, 15, 85);
+
+  // Velocidad de convergencia: depende del número de plantas
+  // Más plantas = metabolismo más rápido = se alcanza el equilibrio antes
+  const speed = 0.003 * (1 + numPlantas * 0.4);
+
+  // Amortiguación: el cambio se reduce cuanto más cerca estamos del equilibrio
+  const deltaO2  = (eqO2  - state.o2)  * speed;
+  const deltaCO2 = (eqCO2 - state.co2) * speed;
+
+  // Sin agua o sin luz la fotosíntesis se detiene: solo queda respiración (pierde O2)
+  const aguaFactor = clamp(state.aguaNivel / 30, 0, 1);
+  const actividad = aguaFactor * (luzNorm > 0.1 ? 1 : 0.3);
+
+  state.o2  = clamp(state.o2  + deltaO2  * actividad + (luzNorm < 0.1 ? -0.02 * numPlantas * 0.1 : 0), 0, 100);
+  state.co2 = clamp(state.co2 + deltaCO2 * actividad + (luzNorm < 0.1 ?  0.02 * numPlantas * 0.1 : 0), 0, 100);
+
+  // Ciclo del agua: se evapora con calor/luz pero se condensa y vuelve (se recicla casi todo)
+  // Solo se pierde una fracción mínima (ecosistema cerrado)
+  const evap = state.aguaNivel * 0.00004 * (luzNorm * 0.5 + 0.5);
+  state.aguaNivel = clamp(state.aguaNivel - evap, 0, 100); // pérdida neta mínima
+
+  // --- TAPA ABIERTA: intercambio con el exterior ---
+  // El exterior tiene O2 ~21%, CO2 ~0.04% (≈0) y humedad variable.
+  // Los gases se equilibran con el exterior progresivamente.
+  // El agua se evapora mucho más rápido (ya no hay condensación que la devuelva).
+  if (state.tapaAbierta) {
+    const exterior_o2  = 21;
+    const exterior_co2 = 40;
+    const intercambio  = 0.008;
+    state.o2  = clamp(state.o2  + (exterior_o2  - state.o2)  * intercambio, 0, 100);
+    state.co2 = clamp(state.co2 + (exterior_co2 - state.co2) * intercambio, 0, 100);
+    // Pérdida de agua mayor que cerrado, pero aún gradual y observable
+    const evapAbierta = state.aguaNivel * 0.0003 * (luzNorm * 0.6 + 0.4);
+    state.aguaNivel = clamp(state.aguaNivel - evapAbierta, 0, 100);
+  }
+
+  // Salud plantas: depende de agua, CO2 disponible, luz y exceso de O2
+  const aguaOk = state.aguaNivel > 10;
+  const co2Ok  = state.co2 > 15;   // necesitan CO2 mínimo para fotosíntesis
+  const luzOk  = state.luz > 1;
+  let saludDelta = 0;
+  if (!aguaOk) saludDelta -= 0.15;                              // sin agua, mueren rápido
+  if (!co2Ok)  saludDelta -= 0.06 * (1 - state.co2 / 15);      // cuanto menos CO2, peor
+  if (!luzOk)  saludDelta -= 0.04;                              // sin luz, débil
+  if (state.o2 > 70) saludDelta -= 0.02 * ((state.o2 - 70) / 30); // fotoinhibición con O2 excesivo
+  if (aguaOk && co2Ok && luzOk) saludDelta += 0.04;            // todo ok → recuperación lenta
+  state.saludPlantas = clamp(state.saludPlantas + saludDelta, 0, 100);
+
+  // Ajuste gradual de partículas (sin regenerar todas de golpe)
+  if (t % 30 === 0) reconcileParticles();
+
+  // Move particles — confinadas a la forma real del tarro, o escapan si tapa abierta
+  // La temperatura afecta a las partículas H2O:
+  //   - Frío  → se mueven despacio y se condensan fácilmente (cerca de la pared)
+  //   - Calor → se mueven rápido y necesitan estar muy cerca para condensarse
+  const tempNorm = state.temp / 40; // 0..1
+  const h2oSpeed       = 0.4 + tempNorm * 1.2;
+  // Con frío: umbral muy grande (casi todo el ancho del tarro), con calor: casi imposible condensar
+  const condThreshold  = 4 + (1 - tempNorm) * (1 - tempNorm) * 80;
+  // Con frío: gotas bajan despacio; con calor: más rápido
+  const dropSlideSpeed = 0.15 + tempNorm * 0.6;
+  // Con frío: las partículas H2O son atraídas hacia las paredes (simulando que el vapor "busca" el cristal frío)
+  const wallDrift = (1 - tempNorm) * (1 - tempNorm) * 0.35;
+
+  state.particles = state.particles.filter(p => {
+    // --- Partícula H2O condensada: pegada a la pared, baja por gravedad ---
+    if (p.condensed) {
+      p.y += dropSlideSpeed + Math.random() * 0.15;
+      // Al llegar al suelo: se reincorpora al agua y desaparece
+      if (p.y >= SOIL_Y - 10) {
+        state.aguaNivel = clamp(state.aguaNivel + 0.8, 0, 100);
+        return false;
+      }
+      const hw = jarWidthAt(p.y);
+      p.x = p.condensedSide === 'left' ? JAR.cx - hw + 8 : JAR.cx + hw - 8;
+      return true;
+    }
+
+    // Velocidad de movimiento escalada por temperatura para H2O
+    const speedScale = p.type === 'h2o' ? h2oSpeed : 1.0;
+    p.x += (p.vx + Math.sin(t * 0.02 + p.phase) * 0.3) * speedScale;
+    p.y += (p.vy + Math.cos(t * 0.015 + p.phase) * 0.25) * speedScale;
+
+    // Con frío, las H2O derivan hacia la pared más cercana
+    if (p.type === 'h2o' && wallDrift > 0) {
+      const maxX = jarWidthAt(p.y);
+      const distFromCenter = p.x - JAR.cx;
+      // Empujar hacia la pared del lado más cercano
+      p.x += (distFromCenter > 0 ? 1 : -1) * wallDrift;
+    }
+
+    // Si la tapa está abierta y la partícula entra en la zona del cuello, puede subir y escapar
+    if (state.tapaAbierta && p.y < JAR.y + JAR.neckH * 2) {
+      const hw = jarWidthAt(p.y);
+      if (Math.abs(p.x - JAR.cx) < hw) {
+        p.vy -= 0.08;
+      }
+      if (p.y < JAR.y - 20) return false;
+      if (p.x < JAR.cx - hw + 8) { p.x = JAR.cx - hw + 8; p.vx = Math.abs(p.vx); }
+      if (p.x > JAR.cx + hw - 8) { p.x = JAR.cx + hw - 8; p.vx = -Math.abs(p.vx); }
+    } else {
+      // Tapa cerrada: rebote normal en techo
+      if (p.y < JAR.y + 10) { p.y = JAR.y + 10; p.vy = Math.abs(p.vy); }
+    }
+
+    // Paredes laterales según forma del tarro
+    const maxX = jarWidthAt(p.y);
+    const minX  = JAR.cx - maxX;
+    const rightX = JAR.cx + maxX;
+
+    // H2O: al tocar la pared lateral se condensa (solo con tapa cerrada)
+    // El umbral depende de la temperatura: frío=se condensa lejos, calor=hay que estar muy cerca
+    if (p.type === 'h2o' && !state.tapaAbierta) {
+      const distLeft  = p.x - (minX + 10);
+      const distRight = (rightX - 10) - p.x;
+      if (distLeft < condThreshold || distRight < condThreshold) {
+        p.condensed = true;
+        p.condensedSide = distLeft < distRight ? 'left' : 'right';
+        p.x = p.condensedSide === 'left' ? minX + 8 : rightX - 8;
+        p.vx = 0; p.vy = 0;
+        return true;
+      }
+    }
+
+    if (p.x < minX + 10)  { p.x = minX + 10;  p.vx =  Math.abs(p.vx); }
+    if (p.x > rightX - 10){ p.x = rightX - 10; p.vx = -Math.abs(p.vx); }
+
+    // Suelo
+    if (p.y > SOIL_Y - 8) { p.y = SOIL_Y - 8; p.vy = -Math.abs(p.vy); }
+
+    return true;
+  });
+
+  updateUI();
+}
+
+function updateUI() {
+  const o2 = Math.round(state.o2);
+  const co2 = Math.round(state.co2);
+  const agua = Math.round(state.aguaNivel);
+  const salud = Math.round(state.saludPlantas);
+
+  document.getElementById('val-plant').textContent = salud + '%';
+  document.getElementById('val-o2').textContent = o2 + '%';
+  document.getElementById('val-co2').textContent = co2 + '%';
+  document.getElementById('val-agua').textContent = agua + '%';
+
+  document.getElementById('bar-plant').style.width = salud + '%';
+  document.getElementById('bar-o2').style.width = o2 + '%';
+  document.getElementById('bar-co2').style.width = co2 + '%';
+  document.getElementById('bar-agua').style.width = agua + '%';
+
+  const stateP = salud > 70 ? {t:'Excelente', c:'#2d7a3a'} : salud > 40 ? {t:'Debilitada', c:'#e67e22'} : {t:'En peligro', c:'#e74c3c'};
+  const stateO = o2 > 70 ? {t:'Alto', c:'#00838f'} : o2 > 30 ? {t:'Normal', c:'#00cec9'} : {t:'Bajo', c:'#e74c3c'};
+  const stateC = co2 > 70 ? {t:'Exceso', c:'#e74c3c'} : co2 > 20 ? {t:'Normal', c:'#e17055'} : {t:'Escaso', c:'#fdcb6e'};
+  const stateA = agua > 60 ? {t:'Abundante', c:'#1565c0'} : agua > 20 ? {t:'Equilibrada', c:'#2980b9'} : {t:'Escasa', c:'#e74c3c'};
+
+  document.getElementById('state-plant').textContent = stateP.t; document.getElementById('state-plant').style.color = stateP.c;
+  document.getElementById('state-o2').textContent = stateO.t; document.getElementById('state-o2').style.color = stateO.c;
+  document.getElementById('state-co2').textContent = stateC.t; document.getElementById('state-co2').style.color = stateC.c;
+  document.getElementById('state-agua').textContent = stateA.t; document.getElementById('state-agua').style.color = stateA.c;
+
+  // Dynamic explanation
+  let exp = '';
+  if (state.luz >= 7) exp += '☀️ <strong>Mucha luz:</strong> La fotosíntesis es muy activa. Las plantas están produciendo bastante O₂ y consumiendo CO₂. ';
+  else if (state.luz >= 3) exp += '🌤️ <strong>Luz moderada:</strong> La fotosíntesis y la respiración están más o menos equilibradas. ';
+  else exp += '🌑 <strong>Poca luz:</strong> Sin luz no hay fotosíntesis. Las plantas solo respiran: consumen O₂ y producen CO₂. ';
+
+  if (state.aguaNivel > 60) exp += '💧 <strong>Agua abundante:</strong> El vapor sube, se condensa en el cristal y vuelve a caer. El ciclo del agua funciona bien. ';
+  else if (state.aguaNivel > 20) exp += '💧 <strong>Agua suficiente:</strong> El ciclo del agua es estable. ';
+  else exp += '🏜️ <strong>Poca agua:</strong> Las plantas están sufriendo. Sin agua no pueden hacer la fotosíntesis. ';
+
+  if (state.plantas >= 5) exp += '🌿 <strong>Muchas plantas:</strong> Gran producción de O₂ con luz, pero también consumen más CO₂ y agua. ';
+  else if (state.plantas <= 2) exp += '🌱 <strong>Pocas plantas:</strong> Producción limitada de O₂. El equilibrio de gases depende mucho de la luz. ';
+
+  if (state.temp <= 8)
+    exp += '🥶 <strong>Frío intenso:</strong> Las partículas de agua tienen poca energía y se condensan enseguida al tocar el cristal. Las gotas bajan despacio. ';
+  else if (state.temp <= 15)
+    exp += '❄️ <strong>Frío:</strong> El cristal se llena fácilmente de gotitas de condensación. La evaporación es lenta. ';
+  else if (state.temp <= 28)
+    exp += '🌡️ <strong>Temperatura óptima:</strong> El ciclo del agua funciona con equilibrio: evaporación y condensación se compensan. ';
+  else if (state.temp <= 35)
+    exp += '🌶️ <strong>Calor:</strong> Las partículas de agua se mueven rápido y necesitan llegar muy cerca del cristal para condensarse. Más vapor en el aire. ';
+  else
+    exp += '🔥 <strong>Calor extremo:</strong> Casi no hay condensación. El vapor permanece en el aire y las plantas sufren estrés térmico. ';
+
+  if (state.tapaAbierta) {
+    exp += '🔓 <strong>Tapa abierta:</strong> Los gases se mezclan con el exterior (O₂ sube hacia ~21%, CO₂ se equilibra con el ambiente). El agua se evapora y escapa: ya no hay ciclo cerrado. ';
+  }
+
+  document.getElementById('explanation').innerHTML = exp;
+
+  // Alert
+  const alertBox = document.getElementById('alert-box');
+  const alertText = document.getElementById('alert-text');
+  if (salud < 30) {
+    alertBox.style.display = 'block';
+    alertText.textContent = '¡Las plantas están muriendo! Prueba a añadir más luz o más agua.';
+  } else if (o2 < 15) {
+    alertBox.style.display = 'block';
+    alertText.textContent = '¡Nivel de O₂ muy bajo! Sin oxígeno el ecosistema colapsa.';
+  } else if (co2 > 85) {
+    alertBox.style.display = 'block';
+    alertText.textContent = '¡Exceso de CO₂! Las plantas necesitan más luz para procesarlo.';
+  } else {
+    alertBox.style.display = 'none';
+  }
+}
+
+// ===== DRAWING =====
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  const luz = state.luz;
+
+  // Sky background (inside jar) - changes with light
+  const skyAlpha = luz / 10;
+  const skyColor = `rgba(${180 - luz*8}, ${220 - luz*3}, ${255 - luz*8}, 1)`;
+  
+  // Draw sun / moon outside jar
+  if (luz > 0) {
+    // Sun
+    const sunR = 30 + luz * 2;
+    const sunAlpha = luz / 10;
+    const grad = ctx.createRadialGradient(W - 55, 50, 0, W - 55, 50, sunR * 2);
+    grad.addColorStop(0, `rgba(255, 220, 0, ${sunAlpha})`);
+    grad.addColorStop(0.4, `rgba(255, 180, 0, ${sunAlpha * 0.7})`);
+    grad.addColorStop(1, 'rgba(255,200,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(W - 55, 50, sunR * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(255, 210, 50, ${sunAlpha})`;
+    ctx.beginPath();
+    ctx.arc(W - 55, 50, sunR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sunrays
+    if (luz > 3) {
+      ctx.strokeStyle = `rgba(255, 230, 80, ${sunAlpha * 0.6})`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2 + state.time * 0.005;
+        ctx.beginPath();
+        ctx.moveTo(W - 55 + Math.cos(angle) * sunR * 1.3, 50 + Math.sin(angle) * sunR * 1.3);
+        ctx.lineTo(W - 55 + Math.cos(angle) * sunR * 1.8, 50 + Math.sin(angle) * sunR * 1.8);
+        ctx.stroke();
+      }
+    }
+  } else {
+    // Moon
+    ctx.fillStyle = 'rgba(200, 210, 240, 0.6)';
+    ctx.beginPath();
+    ctx.arc(W - 55, 50, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(170, 180, 220, 0.4)';
+    ctx.beginPath();
+    ctx.arc(W - 40, 42, 20, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Jar glass
+  ctx.save();
+  drawJarClip();
+  const bgGrad = ctx.createLinearGradient(JAR.x, JAR.y, JAR.x, SOIL_Y);
+  const topColor = `rgb(${200 - luz*10}, ${230 - luz*3}, 255)`;
+  const midColor = `rgb(${210 - luz*8}, ${235}, 245)`;
+  bgGrad.addColorStop(0, topColor);
+  bgGrad.addColorStop(1, midColor);
+  ctx.fillStyle = bgGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // Temperature tint overlay inside jar
+  ctx.save();
+  drawJarClip();
+  const tNorm = state.temp / 40;
+  let tintColor;
+  if (state.temp <= 10) {
+    // Frío: tinte azulado
+    tintColor = `rgba(100, 180, 255, ${(1 - state.temp / 10) * 0.18})`;
+  } else if (state.temp >= 30) {
+    // Calor: tinte anaranjado
+    tintColor = `rgba(255, 140, 50, ${((state.temp - 30) / 10) * 0.18})`;
+  } else {
+    tintColor = 'rgba(0,0,0,0)';
+  }
+  ctx.fillStyle = tintColor;
+  ctx.fillRect(JAR.x, JAR.y, JAR.w, SOIL_Y - JAR.y);
+  ctx.restore();
+
+  // Light beam inside jar
+  if (luz > 3) {
+    ctx.save();
+    drawJarClip();
+    const beamGrad = ctx.createLinearGradient(JAR.cx + 40, JAR.y, JAR.cx + 60, SOIL_Y);
+    beamGrad.addColorStop(0, `rgba(255,240,150,${luz*0.025})`);
+    beamGrad.addColorStop(1, 'rgba(255,240,150,0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(JAR.cx + 20, JAR.y);
+    ctx.lineTo(JAR.cx + 80, JAR.y);
+    ctx.lineTo(JAR.cx + 100, SOIL_Y);
+    ctx.lineTo(JAR.cx + 40, SOIL_Y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Splash drops from watering
+  state.splashDrops = state.splashDrops.filter(d => d.life > 0);
+  state.splashDrops.forEach(d => {
+    d.x += d.vx;
+    d.y += d.vy;
+    d.vy += 0.15; // gravity
+    d.life--;
+    const alpha = (d.life / d.maxLife) * 0.85;
+    ctx.fillStyle = `rgba(41, 128, 185, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r * (d.life / d.maxLife + 0.3), 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Water level in soil
+  const waterH = (state.aguaNivel / 100) * 35;
+  if (waterH > 2) {
+    const wGrad = ctx.createLinearGradient(0, SOIL_Y + 50, 0, WATER_BASE);
+    wGrad.addColorStop(0, 'rgba(30, 144, 255, 0.4)');
+    wGrad.addColorStop(1, 'rgba(30, 100, 200, 0.6)');
+    ctx.fillStyle = wGrad;
+    ctx.fillRect(JAR.x + 5, WATER_BASE - waterH, JAR.w - 10, waterH);
+  }
+
+  // Soil
+  const soilGrad = ctx.createLinearGradient(0, SOIL_Y, 0, WATER_BASE);
+  const soilDark = state.aguaNivel > 30 ? '#6b4c11' : '#9b7a3a';
+  soilGrad.addColorStop(0, soilDark);
+  soilGrad.addColorStop(1, '#5a3e0a');
+  ctx.fillStyle = soilGrad;
+  ctx.beginPath();
+  ctx.moveTo(JAR.x + 5, SOIL_Y);
+  ctx.bezierCurveTo(JAR.cx - 60, SOIL_Y - 8, JAR.cx + 60, SOIL_Y + 8, JAR.x + JAR.w - 5, SOIL_Y);
+  ctx.lineTo(JAR.x + JAR.w - 5, WATER_BASE);
+  ctx.lineTo(JAR.x + 5, WATER_BASE);
+  ctx.closePath();
+  ctx.fill();
+
+  // Rocks/pebbles
+  [
+    {x: JAR.x + 30, y: SOIL_Y + 15, r: 8},
+    {x: JAR.x + 60, y: SOIL_Y + 10, r: 5},
+    {x: JAR.cx, y: SOIL_Y + 20, r: 7},
+    {x: JAR.x + JAR.w - 50, y: SOIL_Y + 12, r: 6},
+    {x: JAR.x + JAR.w - 25, y: SOIL_Y + 18, r: 9},
+  ].forEach(rock => {
+    ctx.fillStyle = '#8a7a6a';
+    ctx.beginPath();
+    ctx.ellipse(rock.x, rock.y, rock.r * 1.3, rock.r * 0.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#aaa';
+    ctx.beginPath();
+    ctx.ellipse(rock.x - 2, rock.y - 2, rock.r * 0.4, rock.r * 0.3, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Plants
+  const plantPositions = getPlantPositions();
+  plantPositions.forEach((px, i) => {
+    drawPlant(px, SOIL_Y, state.saludPlantas, i);
+  });
+
+  // Particles
+  state.particles.forEach(p => {
+    drawParticle(p);
+  });
+
+  // Evaporation arrows (when water > 20 and luz > 2)
+  if (state.aguaNivel > 20 && state.luz > 2 && state.time % 3 < 2) {
+    const evapX = [JAR.x + 50, JAR.cx - 20, JAR.cx + 40];
+    evapX.forEach(ex => {
+      const phase = (state.time * 0.02 + ex * 0.1) % 1;
+      const ey = SOIL_Y - 10 - phase * 60;
+      ctx.strokeStyle = `rgba(100, 180, 255, ${0.5 - phase * 0.4})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ex, ey + 15);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // arrowhead
+      ctx.fillStyle = `rgba(100, 180, 255, ${0.5 - phase * 0.4})`;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey - 5);
+      ctx.lineTo(ex - 4, ey + 5);
+      ctx.lineTo(ex + 4, ey + 5);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+
+  // CO2 arrows from plants (respiration)
+  if (state.time % 4 < 2) {
+    plantPositions.slice(0, 2).forEach((px, i) => {
+      const phase = (state.time * 0.015 + i * 0.5) % 1;
+      const py = SOIL_Y - 60 - phase * 40;
+      ctx.strokeStyle = `rgba(225, 112, 85, ${0.4 - phase * 0.3})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px - 10, py + 15);
+      ctx.lineTo(px - 10, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  // O2 arrows from plants (photosynthesis when light > 3)
+  if (state.luz > 3 && state.time % 4 < 2) {
+    plantPositions.slice(-2).forEach((px, i) => {
+      const phase = (state.time * 0.018 + i * 0.7) % 1;
+      const py = SOIL_Y - 70 - phase * 50;
+      ctx.strokeStyle = `rgba(0, 200, 200, ${0.4 - phase * 0.3})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px + 10, py + 15);
+      ctx.lineTo(px + 10, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  // Jar outline (glass effect)
+  drawJarOutline();
+
+  // Lid (open or closed)
+  if (!state.tapaAbierta) {
+    ctx.fillStyle = 'rgba(150, 160, 180, 0.85)';
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 2;
+    const lidX = JAR.cx - JAR.neck / 2 - 8;
+    const lidW = JAR.neck + 16;
+    ctx.beginPath();
+    ctx.roundRect(lidX, JAR.y - 18, lidW, 20, 5);
+    ctx.fill();
+    ctx.stroke();
+    // Lid shine
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath();
+    ctx.roundRect(lidX + 4, JAR.y - 15, lidW - 8, 8, 3);
+    ctx.fill();
+    // Label CERRADO
+    ctx.fillStyle = 'rgba(100,100,100,0.6)';
+    ctx.font = '600 11px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('✖ CERRADO', JAR.cx, JAR.y - 5);
+  } else {
+    // Tapa ladeada a la derecha
+    ctx.save();
+    ctx.translate(JAR.cx + JAR.neck / 2 + 30, JAR.y - 25);
+    ctx.rotate(0.5);
+    ctx.fillStyle = 'rgba(150, 160, 180, 0.75)';
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-JAR.neck / 2 - 8, -10, JAR.neck + 16, 20, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Apertura del cuello: líneas de intercambio de gases
+    const t = state.time;
+    for (let i = 0; i < 4; i++) {
+      const phase = ((t * 0.02 + i * 0.5) % 1);
+      const gx = JAR.cx - 15 + i * 10;
+      const gy = JAR.y - 5 - phase * 35;
+      const alpha = 0.6 - phase * 0.5;
+      // O2 saliendo (cian)
+      ctx.strokeStyle = `rgba(0, 200, 200, ${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy + 12);
+      ctx.lineTo(gx - 3, gy);
+      ctx.stroke();
+      // CO2 entrando (naranja, viene de arriba)
+      const phase2 = ((t * 0.018 + i * 0.7 + 0.3) % 1);
+      const gy2 = JAR.y - 35 + phase2 * 35;
+      const alpha2 = 0.5 - phase2 * 0.4;
+      ctx.strokeStyle = `rgba(225, 112, 85, ${alpha2})`;
+      ctx.beginPath();
+      ctx.moveTo(gx + 5, gy2);
+      ctx.lineTo(gx + 5 + 3, gy2 + 12);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Label ABIERTO
+    ctx.fillStyle = 'rgba(39,174,96,0.8)';
+    ctx.font = '700 11px Nunito';
+    ctx.textAlign = 'center';
+    ctx.fillText('↕ ABIERTO', JAR.cx, JAR.y - 8);
+  }
+
+  // Jar label
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.strokeStyle = '#ccc';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(JAR.cx - 45, WATER_BASE - 55, 90, 30, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#555';
+  ctx.font = '700 10px Nunito';
+  ctx.textAlign = 'center';
+  ctx.fillText('Ecosistema', JAR.cx, WATER_BASE - 40);
+  ctx.fillText('Cerrado 🌿', JAR.cx, WATER_BASE - 28);
+}
+
+function drawJarClip() {
+  ctx.beginPath();
+  ctx.moveTo(JAR.cx - JAR.neck / 2, JAR.y);
+  ctx.lineTo(JAR.cx - JAR.neck / 2, JAR.y + JAR.neckH);
+  ctx.quadraticCurveTo(JAR.x, JAR.y + JAR.neckH * 2, JAR.x, JAR.y + 80);
+  ctx.lineTo(JAR.x, JAR.y + JAR.h - JAR.rx);
+  ctx.quadraticCurveTo(JAR.x, JAR.y + JAR.h, JAR.x + JAR.rx, JAR.y + JAR.h);
+  ctx.lineTo(JAR.x + JAR.w - JAR.rx, JAR.y + JAR.h);
+  ctx.quadraticCurveTo(JAR.x + JAR.w, JAR.y + JAR.h, JAR.x + JAR.w, JAR.y + JAR.h - JAR.rx);
+  ctx.lineTo(JAR.x + JAR.w, JAR.y + 80);
+  ctx.quadraticCurveTo(JAR.x + JAR.w, JAR.y + JAR.neckH * 2, JAR.cx + JAR.neck / 2, JAR.y + JAR.neckH);
+  ctx.lineTo(JAR.cx + JAR.neck / 2, JAR.y);
+  ctx.closePath();
+  ctx.clip();
+}
+
+function drawJarOutline() {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(150, 180, 220, 0.9)';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = 'rgba(100,150,255,0.2)';
+  ctx.shadowBlur = 8;
+
+  ctx.beginPath();
+  ctx.moveTo(JAR.cx - JAR.neck / 2, JAR.y);
+  ctx.lineTo(JAR.cx - JAR.neck / 2, JAR.y + JAR.neckH);
+  ctx.quadraticCurveTo(JAR.x, JAR.y + JAR.neckH * 2, JAR.x, JAR.y + 80);
+  ctx.lineTo(JAR.x, JAR.y + JAR.h - JAR.rx);
+  ctx.quadraticCurveTo(JAR.x, JAR.y + JAR.h, JAR.x + JAR.rx, JAR.y + JAR.h);
+  ctx.lineTo(JAR.x + JAR.w - JAR.rx, JAR.y + JAR.h);
+  ctx.quadraticCurveTo(JAR.x + JAR.w, JAR.y + JAR.h, JAR.x + JAR.w, JAR.y + JAR.h - JAR.rx);
+  ctx.lineTo(JAR.x + JAR.w, JAR.y + 80);
+  ctx.quadraticCurveTo(JAR.x + JAR.w, JAR.y + JAR.neckH * 2, JAR.cx + JAR.neck / 2, JAR.y + JAR.neckH);
+  ctx.lineTo(JAR.cx + JAR.neck / 2, JAR.y);
+  ctx.stroke();
+
+  // Glass shine
+  const shineGrad = ctx.createLinearGradient(JAR.x, 0, JAR.x + 40, 0);
+  shineGrad.addColorStop(0, 'rgba(255,255,255,0.5)');
+  shineGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.strokeStyle = shineGrad;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(JAR.x + 12, JAR.y + 90);
+  ctx.lineTo(JAR.x + 12, JAR.y + JAR.h - 30);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawParticle(p) {
+  let color, label;
+  if (p.type === 'co2') { color = '#e17055'; label = 'CO₂'; }
+  else if (p.type === 'o2') { color = '#00cec9'; label = 'O₂'; }
+  else { color = '#74b9ff'; label = 'H₂O'; }
+
+  ctx.save();
+
+  // Partícula H2O condensada: dibuja una gotita en la pared
+  if (p.condensed) {
+    const side = p.condensedSide === 'left' ? 1 : -1; // apunta hacia el interior
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = '#4fc3f7';
+    ctx.shadowColor = '#4fc3f7';
+    ctx.shadowBlur = 4;
+    // Cuerpo de la gota
+    ctx.beginPath();
+    ctx.arc(p.x + side * 4, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    // Puntita de la gota hacia abajo
+    ctx.beginPath();
+    ctx.moveTo(p.x + side * 2, p.y + 3);
+    ctx.lineTo(p.x + side * 5, p.y + 3);
+    ctx.lineTo(p.x + side * 3.5, p.y + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  const pulse = 1 + Math.sin(state.time * 0.05 + p.phase) * 0.15;
+
+  ctx.globalAlpha = p.alpha * 0.85;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 6;
+
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = p.alpha;
+  ctx.fillStyle = 'white';
+  ctx.font = `bold ${p.r + 2}px Nunito`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowBlur = 0;
+  ctx.fillText(label, p.x, p.y + 10 + p.r * 1.5);
+
+  ctx.restore();
+}
+
+function drawPlant(px, baseY, health, index) {
+  const h = health / 100;
+  const stemH = 50 + h * 40 + (index % 2) * 15;
+  const greenness = Math.floor(h * 180);
+  const stemColor = `rgb(30, ${80 + greenness/2}, 30)`;
+  const leafColor = `rgb(${80 - h*40}, ${120 + h*80}, ${40 + h*20})`;
+  const wiltAngle = (1 - h) * 0.4;
+
+  ctx.save();
+  ctx.translate(px, baseY);
+
+  // Stem
+  ctx.strokeStyle = stemColor;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(Math.sin(wiltAngle) * 10, -stemH * 0.5, Math.sin(wiltAngle) * 15, -stemH);
+  ctx.stroke();
+
+  const tipX = Math.sin(wiltAngle) * 15;
+  const tipY = -stemH;
+
+  // Leaves (2-3 leaves per plant)
+  const numLeaves = 2 + (index % 2);
+  for (let l = 0; l < numLeaves; l++) {
+    const lh = 0.3 + l * 0.3;
+    const lx = tipX * lh;
+    const ly = tipY * lh;
+    const dir = l % 2 === 0 ? 1 : -1;
+    drawLeaf(ctx, lx, ly, dir, leafColor, h);
+  }
+
+  // Top leaves (rosette)
+  for (let t = 0; t < 3; t++) {
+    const angle = (t / 3) * Math.PI * 2 + wiltAngle;
+    const lx = tipX + Math.cos(angle) * 8;
+    const ly = tipY + Math.sin(angle) * 5;
+    drawLeaf(ctx, lx, ly, Math.cos(angle) > 0 ? 1 : -1, leafColor, h);
+  }
+
+  // Flowers if health > 70 and light > 5
+  if (health > 70 && state.luz > 5) {
+    const flowerPhase = Math.sin(state.time * 0.04 + index) * 0.5 + 0.5;
+    ctx.fillStyle = `rgba(255, ${150 + Math.floor(flowerPhase * 80)}, 100, ${0.7 + flowerPhase * 0.3})`;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY - 6, 5 + flowerPhase * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff176';
+    ctx.beginPath();
+    ctx.arc(tipX, tipY - 6, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawLeaf(ctx, x, y, dir, color, health) {
+  const w = 12 * health + 4;
+  const h2 = 8 * health + 3;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x + dir * w * 0.4, y, w * 0.6, h2 * 0.5, dir * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Main loop
+function loop() {
+  simulate();
+  drawScene();
+  requestAnimationFrame(loop);
+}
+
+resetSim();
+loop();
+
+// Botones
+document.getElementById('btn-reset').addEventListener('click', resetSim);
+document.getElementById('btn-tapa').addEventListener('click', toggleTapa);
+document.getElementById('btn-regar').addEventListener('click', regar);
+
+// Sliders
+document.getElementById('sl-luz').addEventListener('input', e => { state.luz = +e.target.value; document.getElementById('lbl-luz').textContent = e.target.value; resetSim(); });
+document.getElementById('sl-agua').addEventListener('input', e => { state.agua = +e.target.value; document.getElementById('lbl-agua').textContent = e.target.value; resetSim(); });
+document.getElementById('sl-plantas').addEventListener('input', e => { state.plantas = +e.target.value; document.getElementById('lbl-plantas').textContent = e.target.value; resetSim(); });
+document.getElementById('sl-temp').addEventListener('input', e => {
+  state.temp = +e.target.value;
+  const t = state.temp;
+  const icon = t <= 8 ? '🥶' : t <= 28 ? '🌡️' : '🔥';
+  document.getElementById('lbl-temp').textContent = t + '°C';
+  document.getElementById('lbl-temp-icon').textContent = icon + ' Temperatura';
+});
+</script>
+</body>
+</html>
